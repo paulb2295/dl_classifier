@@ -1,9 +1,8 @@
 """
-Clasificator de Fructe folosind PyTorch - VERSIUNE TEMĂ COMPLET DOCUMENTATĂ
+Clasificator de Rx - Pneumonie sau sanatos folosind PyTorch - VERSIUNE TEMĂ COMPLET DOCUMENTATĂ
 ===========================================================================
 Acest script implementează un clasificator de imagini de fructe cu:
-- 5 clase inițiale (extensibile la 9)
-- Random Pixel Removal pentru occludere artificială
+- 2 clase Pneumonie sau sanatos
 - Vizualizări before/after transform
 - Analiza predicțiilor (top 5 corecte, greșite, borderline)
 - Saliency Maps și SHAP pentru XAI (Explainable AI)
@@ -81,22 +80,15 @@ class Config:
     """
     
     # ---- Căi către directoare și fișiere ----
-    DATA_DIR = "fruit_images"              # Directorul cu imaginile de fructe
-    LOG_DIR = "runs/fruit_classifier"      # Director pentru log-uri TensorBoard
-    MLFLOW_EXPERIMENT_NAME = "Fruit_Classification"  # Numele experimentului MLflow
+    DATA_DIR = "chest_rx"              # Directorul cu imaginile de fructe
+    LOG_DIR = "runs/rx_classifier"      # Director pentru log-uri TensorBoard
+    MLFLOW_EXPERIMENT_NAME = "Pneumonia_Classification"  # Numele experimentului MLflow
     VIZ_DIR = "visualizations"             # Director pentru imaginile generate
     
     # ---- Lista claselor de fructe ----
     SELECTED_CLASSES = [
-        'apple fruit',      # 0 - Măr: fruct rotund, culoare roșie/verde
-        'banana fruit',     # 1 - Banană: fruct alungit, culoare galbenă
-        'cherry fruit',     # 2 - Cireșe: fruct mic, rotund, roșu
-        'grapes fruit',     # 3 - Struguri: ciorchine de boabe rotunde
-        'orange fruit',      # 4 - Portocală: fruct rotund, portocaliu
-        'chickoo fruit',
-        'kiwi fruit',
-        'mango fruit',
-        'strawberry fruit'
+        'normal',
+        'pneumonia'
     ]
     # SELECTED_CLASSES = None  # Setează None pentru toate cele 9 clase
     
@@ -219,7 +211,7 @@ def get_transforms(phase='train'):
             transforms.Resize((Config.IMG_SIZE, Config.IMG_SIZE)),
             
             # PASUL 2: Augmentări geometrice - simulează poziții diferite
-            transforms.RandomHorizontalFlip(p=0.5),
+            # transforms.RandomHorizontalFlip(p=0.5),
             # Oglindire orizontală cu probabilitatea 50%
             # Utile pentru obiecte simetrice (mere, portocale)
             
@@ -240,7 +232,7 @@ def get_transforms(phase='train'):
             # ),
             
             # PASUL 4: Perspectivă - simulare unghiuri de cameră
-            transforms.RandomPerspective(distortion_scale=0.2, p=0.3),
+            # transforms.RandomPerspective(distortion_scale=0.2, p=0.3),
             # distortion_scale=0.2: distorsiune ușoară
             # p=0.3: aplicată pe 30% din imagini
             
@@ -252,12 +244,12 @@ def get_transforms(phase='train'):
             # ),
             
             # PASUL 6: Augmentări de culoare - simulează iluminare diferită
-            transforms.ColorJitter(
-                brightness=0.2,         # Variație luminozitate ±20%
-                contrast=0.2,           # Variație contrast ±20%
-                saturation=0.2,         # Variație saturație ±20%
-                hue=0.1                 # Variație nuanță ±10%
-            ),
+            # transforms.ColorJitter(
+            #     brightness=0.2,         # Variație luminozitate ±20%
+            #     contrast=0.2,           # Variație contrast ±20%
+            #     saturation=0.2,         # Variație saturație ±20%
+            #     hue=0.1                 # Variație nuanță ±10%
+            # ),
             
             # PASUL 7: Grayscale aleatoriu - elimină dependența de culoare
             # transforms.RandomGrayscale(p=0.1),
@@ -279,7 +271,7 @@ def get_transforms(phase='train'):
             ),
             
             # PASUL 10: Occludere artificială - Random Pixel Removal
-            RandomPixelRemoval(probability=Config.OCCLUSION_PROB)
+            #RandomPixelRemoval(probability=Config.OCCLUSION_PROB)
             # Elimină 10% din pixeli pentru a simula ocluzia
         ]
         
