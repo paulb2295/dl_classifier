@@ -218,4 +218,7 @@ __marimo__/
 .idea
 
 fruit_images
-
+*.pth
+mlflow.db
+mlruns
+runs

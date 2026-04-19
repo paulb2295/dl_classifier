@@ -92,7 +92,11 @@ class Config:
         'banana fruit',     # 1 - Banană: fruct alungit, culoare galbenă
         'cherry fruit',     # 2 - Cireșe: fruct mic, rotund, roșu
         'grapes fruit',     # 3 - Struguri: ciorchine de boabe rotunde
-        'orange fruit'      # 4 - Portocală: fruct rotund, portocaliu
+        'orange fruit',      # 4 - Portocală: fruct rotund, portocaliu
+        'chickoo fruit',
+        'kiwi fruit',
+        'mango fruit',
+        'strawberry fruit'
     ]
     # SELECTED_CLASSES = None  # Setează None pentru toate cele 9 clase
     
@@ -275,7 +279,7 @@ def get_transforms(phase='train'):
             ),
             
             # PASUL 10: Occludere artificială - Random Pixel Removal
-            # RandomPixelRemoval(probability=Config.OCCLUSION_PROB)
+            RandomPixelRemoval(probability=Config.OCCLUSION_PROB)
             # Elimină 10% din pixeli pentru a simula ocluzia
         ]
         
